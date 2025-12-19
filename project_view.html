@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vista de Proyecto - WebGantt Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Dependencies for Gantt Chart -->
+    <link href="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.css" rel="stylesheet">
+    <style>
+        .gantt-container {
+            width: 100%;
+            height: 600px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        .gantt_task_progress {
+            text-align: left;
+            padding-left: 10px;
+            box-sizing: border-box;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <header>WG Pro</header>
+            <nav>
+                <a href="dashboard.html">Mis Proyectos</a>
+                <a href="#">Miembros</a>
+                <a href="#">Reportes</a>
+                <button id="logout-btn">Cerrar Sesión</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <h2 id="project-title">Proyecto
+            <div class="project-actions" style="display: inline-block; margin-left: 10px;">
+                <button id="edit-project-btn" class="btn-icon" title="Editar proyecto">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button id="delete-project-btn" class="btn-icon" title="Eliminar proyecto" style="color: #dc3545;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </h2>
+            <!-- Tabs -->
+            <div class="tabs" style="margin-top:20px;">
+                <button id="tab-tasks" class="tab-btn active">Lista de Tareas</button>
+                <button id="tab-diagram" class="tab-btn">Diagrama de Gantt</button>
+                <button id="tab-members" class="tab-btn">Miembros</button>
+            </div>
+
+            <div class="tab-panels" style="margin-top:16px;">
+                <section id="tasks-pane" class="tab-panel active" style="background:white; padding:16px; border:1px solid #eee; border-radius:6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0;">Lista de Tareas</h3>
+                        <button id="add-task-btn" class="btn btn-primary">+ Nueva Tarea</button>
+                    </div>
+                    
+                    <!-- Formulario para agregar tarea (inicialmente oculto) -->
+                    <div id="task-form-container" style="display: none; margin-bottom: 20px; padding: 20px; background-color: white; border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <h4 style="margin-top: 0; color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 20px;">Agregar Nueva Tarea</h4>
+                        <form id="task-form">
+                            <div style="margin-bottom: 16px;">
+                                <label for="task-name" style="display: block; margin-bottom: 6px; font-weight: 500; color: #555;">Nombre de la tarea <span style="color: #e74c3c;">*</span></label>
+                                <input type="text" id="task-name" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; transition: border-color 0.3s ease;">
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <label for="task-description" style="display: block; margin-bottom: 6px; font-weight: 500; color: #555;">Descripción</label>
+                                <textarea id="task-description" rows="3" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; resize: vertical; min-height: 80px;"></textarea>
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <label for="task-status" style="display: block; margin-bottom: 6px; font-weight: 500; color: #555;">Estado</label>
+                                <select id="task-status" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="En Progreso">En Progreso</option>
+                                    <option value="Completada">Completada</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                                <div style="flex: 1;">
+                                    <label for="task-start-date" style="display: block; margin-bottom: 6px; font-weight: 500; color: #555;">Fecha de inicio</label>
+                                    <input type="date" id="task-start-date" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label for="task-end-date" style="display: block; margin-bottom: 6px; font-weight: 500; color: #555;">Fecha de fin estimada</label>
+                                    <input type="date" id="task-end-date" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label for="task-cost" style="display: block; margin-bottom: 6px; font-weight: 500; color: #555;">Costo estimado</label>
+                                <div style="display: flex; align-items: center;">
+                                    <span style="padding: 10px 12px; background: #f8f9fa; border: 1px solid #ddd; border-right: none; border-radius: 4px 0 0 4px; color: #6c757d; font-size: 14px;">$</span>
+                                    <input type="number" id="task-cost" min="0" step="0.01" placeholder="0.00" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 0 4px 4px 0; font-size: 14px; border-left: none;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #eee; padding-top: 16px;">
+                                <button type="button" id="cancel-task-btn" class="btn btn-secondary" style="padding: 8px 16px; font-size: 14px;">Cancelar</button>
+                                <button type="submit" id="save-task-btn" class="btn btn-primary" style="padding: 8px 20px; font-size: 14px;">Guardar Tarea</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div id="tasks-list" class="task-list">
+                        <div class="task-list-header">
+                            <div class="task-col task-col-status">Estado</div>
+                            <div class="task-col task-col-name">Tarea</div>
+                            <div class="task-col task-col-dates">Fechas</div>
+                            <div class="task-col task-col-cost">Costo</div>
+                            <div class="task-col task-col-actions">Acciones</div>
+                        </div>
+                        <div id="tasks-list-content"></div>
+                    </div>
+                    <style>
+                        .task-list {
+                            border: 1px solid #e0e0e0;
+                            border-radius: 8px;
+                            overflow: hidden;
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+                        }
+                        
+                        .task-list-header {
+                            display: flex;
+                            background-color: #f8f9fa;
+                            padding: 12px 16px;
+                            font-weight: 600;
+                            color: #495057;
+                            border-bottom: 1px solid #e9ecef;
+                            font-size: 0.9em;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                        }
+                        
+                        .task-col {
+                            padding: 0 8px;
+                        }
+                        
+                        .task-col-status {
+                            width: 120px;
+                            flex-shrink: 0;
+                        }
+                        
+                        .task-col-name {
+                            flex: 2;
+                            min-width: 200px;
+                        }
+                        
+                        .task-col-dates {
+                            width: 250px;
+                            flex-shrink: 0;
+                        }
+                        
+                        .task-col-cost {
+                            width: 100px;
+                            text-align: right;
+                            flex-shrink: 0;
+                        }
+                        
+                        .task-col-actions {
+                            width: 120px;
+                            text-align: right;
+                            flex-shrink: 0;
+                        }
+                        
+                        .task-item {
+                            display: flex;
+                            align-items: center;
+                            padding: 16px;
+                            border-bottom: 1px solid #f1f3f5;
+                            background: white;
+                            transition: all 0.2s ease;
+                        }
+                        
+                        .task-item:hover {
+                            background-color: #f8f9fa;
+                        }
+                        
+                        .task-status {
+                            display: inline-block;
+                            padding: 4px 8px;
+                            border-radius: 12px;
+                            font-size: 0.75em;
+                            font-weight: 600;
+                            text-align: center;
+                            min-width: 80px;
+                        }
+                        
+                        .status-pendiente {
+                            background-color: #fff3cd;
+                            color: #856404;
+                        }
+                        
+                        .status-en-progreso {
+                            background-color: #cce5ff;
+                            color: #004085;
+                        }
+                        
+                        .status-completada {
+                            background-color: #d4edda;
+                            color: #155724;
+                        }
+                        
+                        .task-name {
+                            font-weight: 500;
+                            color: #212529;
+                            margin-bottom: 4px;
+                        }
+                        
+                        .task-description {
+                            font-size: 0.85em;
+                            color: #6c757d;
+                            margin-top: 4px;
+                            line-height: 1.4;
+                        }
+                        
+                        .task-dates {
+                            font-size: 0.85em;
+                            color: #495057;
+                        }
+                        
+                        .task-date {
+                            display: block;
+                            margin-bottom: 2px;
+                        }
+                        
+                        .task-cost {
+                            font-weight: 600;
+                            color: #2c3e50;
+                        }
+                        
+                        .task-actions {
+                            display: flex;
+                            justify-content: flex-end;
+                            gap: 8px;
+                        }
+                        
+                        .btn-icon {
+                            background: none;
+                            border: none;
+                            color: #6c757d;
+                            cursor: pointer;
+                            padding: 6px;
+                            border-radius: 4px;
+                            transition: all 0.2s;
+                        }
+                        
+                        .btn-icon:hover {
+                            background-color: #f1f3f5;
+                            color: #495057;
+                        }
+                        
+                        .btn-edit {
+                            color: #007bff;
+                        }
+                        
+                        .btn-delete {
+                            color: #dc3545;
+                        }
+                        
+                        .no-tasks {
+                            padding: 32px;
+                            text-align: center;
+                            color: #6c757d;
+                            font-style: italic;
+                        }
+                    </style>
+                </section>
+
+                <section id="diagram-pane" class="tab-panel" style="display:none; background:white; padding:16px; border:1px solid #eee; border-radius:6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0;">Diagrama de Gantt</h3>
+                        <div class="gantt-controls">
+                            <button id="zoom-in-btn" class="btn btn-secondary" style="margin-right: 8px;">+</button>
+                            <button id="zoom-out-btn" class="btn btn-secondary" style="margin-right: 8px;">-</button>
+                            <button id="fit-gantt-btn" class="btn btn-secondary">Ajustar</button>
+                        </div>
+                    </div>
+                    <div id="gantt-container" class="gantt-container"></div>
+                </section>
+
+                <!-- Panel de Miembros -->
+                <section id="members-pane" class="tab-panel" style="display:none; background:white; padding:16px; border:1px solid #eee; border-radius:6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="margin: 0;">Miembros del Proyecto</h3>
+                        <button id="add-member-btn" class="btn btn-primary">+ Agregar Miembro</button>
+                    </div>
+                    
+                    <!-- Formulario para agregar miembro (inicialmente oculto) -->
+                    <div id="member-form-container" style="display: none; margin-bottom: 20px; padding: 16px; background-color: #f8f9fa; border-radius: 6px;">
+                        <h4>Agregar Nuevo Miembro</h4>
+                        <form id="member-form">
+                            <div style="margin-bottom: 12px;">
+                                <label for="member-email" style="display: block; margin-bottom: 4px; font-weight: 500;">Correo electrónico *</label>
+                                <input type="email" id="member-email" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" placeholder="correo@ejemplo.com">
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <label for="member-role" style="display: block; margin-bottom: 4px; font-weight: 500;">Rol *</label>
+                                <select id="member-role" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <option value="miembro">Miembro</option>
+                                    <option value="lider">Líder</option>
+                                    <option value="lector">Lector</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                                <button type="button" id="cancel-member-btn" class="btn btn-secondary">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Agregar Miembro</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Lista de miembros -->
+                    <div id="members-list" style="border: 1px solid #eee; border-radius: 6px; overflow: hidden;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #f8f9fa; border-bottom: 1px solid #eee;">
+                                    <th style="padding: 12px; text-align: left;">Nombre</th>
+                                    <th style="padding: 12px; text-align: left;">Correo</th>
+                                    <th style="padding: 12px; text-align: left;">Rol</th>
+                                    <th style="padding: 12px; text-align: right;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-list-body">
+                                <tr>
+                                    <td colspan="4" style="padding: 16px; text-align: center; color: #666;">Cargando miembros...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para editar proyecto -->
+    <div id="project-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal" id="close-project-modal">&times;</span>
+            <h3>Editar Proyecto</h3>
+            <form id="project-form">
+                <div class="form-group">
+                    <label for="project-name">Nombre del Proyecto</label>
+                    <input type="text" id="project-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-description">Descripción</label>
+                    <textarea id="project-description" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="project-start-date">Fecha de Inicio</label>
+                    <input type="date" id="project-start-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="project-end-date">Fecha de Finalización Estimada</label>
+                    <input type="date" id="project-end-date" class="form-control">
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="cancel-project-btn" class="btn btn-secondary">Cancelar</button>
+                    <button type="submit" id="save-project-btn" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para eliminar proyecto -->
+    <div id="delete-project-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Confirmar Eliminación</h3>
+            <p>¿Estás seguro de que deseas eliminar este proyecto? Esta acción no se puede deshacer.</p>
+            <div class="form-actions">
+                <button type="button" id="cancel-delete-project" class="btn btn-secondary">Cancelar</button>
+                <button type="button" id="confirm-delete-project" class="btn btn-danger">Eliminar Proyecto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cargar dhtmlx-gantt primero -->
+    <script type="module" src="https://cdn.dhtmlx.com/gantt/edge/dhtmlxgantt.js"></script>
+    <!-- Luego cargar nuestro script como módulo -->
+    <script type="module" src="project-view.js"></script>
+</body>
+</html>

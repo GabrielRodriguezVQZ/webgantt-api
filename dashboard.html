@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>WebGantt Pro - Dashboard</title>
+    <link rel="stylesheet" href="styles.css"> 
+</head>
+<body>
+    <div class="app-layout">
+        
+        <aside class="sidebar">
+            <header>
+                WG Pro
+            </header>
+            <nav>
+                <a href="#" class="active">Mis Proyectos</a>
+                <a href="#">Miembros</a>
+                <a href="#">Reportes</a>
+                <button id="logout-btn">Cerrar Sesión</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <h2>Gestión de Proyectos</h2>
+            
+            <p id="welcome-message">Bienvenido(a), Usuario.</p>
+
+            <!-- Área de depuración (se puede usar para diagnosticar problemas de carga) -->
+            <div id="debug-info" style="font-size:12px; color:#666; margin-top:8px;"></div>
+
+            <button id="create-project-btn">Crear Nuevo Proyecto</button>
+
+            <section id="project-form-container" style="display: none;">
+                <h3>Crear Nuevo Proyecto</h3>
+                <form id="create-project-form" class="auth-container">
+                    <label for="project-name">Nombre del Proyecto:</label>
+                    <input type="text" id="project-name" required>
+
+                    <label for="start-date">Fecha de Inicio:</label>
+                    <input type="date" id="start-date" required>
+
+                    <label for="end-date-estimated">Fecha Fin Estimada:</label>
+                    <input type="date" id="end-date-estimated">
+
+                    <button type="submit" id="save-project-btn">Guardar Proyecto</button>
+                    <button type="button" id="cancel-project-btn" class="cancel-btn">Cancelar</button>
+                </form>
+            </section>
+            
+            <section id="projects-list">
+                <h3>Proyectos Asignados</h3>
+                <p>Cargando proyectos...</p>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Reverted to classic script loading to avoid module-related execution issues -->
+    <script src="dashboard.js"></script>
+</body>
+</html>

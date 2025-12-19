@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>WebGantt Pro - Registro</title>
+    <link rel="stylesheet" href="styles.css"> 
+</head>
+<body>
+    <div class="auth-container">
+        <h1>WG WebGantt Pro</h1>
+        <h2>REGISTRO DE USUARIO</h2>
+        <form id="register-form">
+            <div>
+                <label for="register-name">NOMBRE COMPLETO:</label>
+                <input type="text" id="register-name" required>
+            </div>
+            <div>
+                <label for="register-email">CORREO ELECTRÓNICO:</label>
+                <input type="email" id="register-email" required>
+            </div>
+            
+           <div>
+                <label for="register-rol">TIPO DE USUARIO:</label>
+                <select id="register-rol" required>
+                    <option value="" disabled selected>-- Seleccione una opción --</option>
+                    
+                    <option value="Miembro de Equipo">Miembro de Equipo</option>
+                    <option value="Líder de Proyecto">Líder de Proyecto</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="register-password">CONTRASEÑA:</label>
+                <input type="password" id="register-password" required>
+            </div>
+            <div>
+                <label for="register-confirm-password">CONFIRMAR CONTRASEÑA:</label>
+                <input type="password" id="register-confirm-password" required>
+            </div>
+            
+            <button type="submit" id="ingresar-btn">REGISTRARSE</button>
+        </form>
+        
+        <div class="auth-footer">
+            ¿Ya tienes cuenta? <a href="login.html">Inicia Sesión</a>
+        </div>
+
+        <div id="register-message"></div>
+    </div>
+    
+    <script src="auth.js"></script>
+</body>
+</html>

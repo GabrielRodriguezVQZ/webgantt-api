@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Tareas - WebGantt Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #777;
+        }
+
+        main {
+            padding: 30px;
+            background: white;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #0056b3;
+        }
+
+        .add-task-section {
+            margin-bottom: 30px;
+        }
+
+        #add-task-btn {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            display: none;
+            transition: background-color 0.3s;
+        }
+
+        #add-task-btn:hover {
+            background: #0056b3;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 15px;
+        }
+
+        .tasks-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .task-count {
+            background: #007bff;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #tasks-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .task-item {
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-color: #aaa;
+        }
+
+        .task-info h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .task-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .task-info small {
+            color: #999;
+            font-size: 12px;
+            display: block;
+            line-height: 1.6;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-edit {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #0056b3;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 4px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .btn-save {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-save:hover {
+            background: #0056b3;
+        }
+
+        .btn-cancel {
+            background: #ccc;
+            color: #333;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-cancel:hover {
+            background: #aaa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #999;
+        }
+
+        /* Dependencias */
+        .dependencies-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #ccc;
+        }
+
+        .dependencies-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dependencies-header h2 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .btn-add-dependency {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-add-dependency:hover {
+            background: #218838;
+        }
+
+        .dependency-item {
+            background: #f0f8f0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dependency-info {
+            flex-grow: 1;
+        }
+
+        .dependency-info small {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .btn-remove-dep {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-remove-dep:hover {
+            background: #c82333;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .task-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .task-actions {
+                width: 100%;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Gestión de Tareas</h1>
+            <div class="header-actions">
+                <button id="logout-btn" class="btn-logout">Salir</button>
+            </div>
+        </header>
+
+        <main>
+            <a href="dashboard.html" class="back-link">← Volver al Dashboard</a>
+
+            <div class="add-task-section">
+                <button id="add-task-btn">➕ Nueva Tarea</button>
+            </div>
+
+            <div class="tasks-header">
+                <h2>📌 Tareas del Proyecto</h2>
+                <span class="task-count" id="task-count">0 tareas</span>
+            </div>
+
+            <div id="tasks-list"></div>
+
+            <!-- Sección de Dependencias -->
+            <div class="dependencies-section" style="display: none;" id="dependencies-section">
+                <div class="dependencies-header">
+                    <h2>🔗 Dependencias entre Tareas</h2>
+                    <button id="add-dep-btn" class="btn-add-dependency">➕ Nueva Dependencia</button>
+                </div>
+                <div id="dependencies-list"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Nueva Tarea</h2>
+                <button id="close-modal-btn" class="modal-close">&times;</button>
+            </div>
+
+            <form id="task-form">
+                <div class="form-group">
+                    <label for="task-name">Nombre de la Tarea *</label>
+                    <input type="text" id="task-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-description">Descripción</label>
+                    <textarea id="task-description"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-start-date">Fecha Inicio *</label>
+                        <input type="date" id="task-start-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-end-date">Fecha Fin *</label>
+                        <input type="date" id="task-end-date" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-status">Estado *</label>
+                        <select id="task-status" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="en progreso">En Progreso</option>
+                            <option value="completada">Completada</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-progress">Avance (%) *</label>
+                        <input type="number" id="task-progress" min="0" max="100" value="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-cost">Costo Estimado ($)</label>
+                    <input type="number" id="task-cost" min="0" step="0.01" value="0">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancel-btn" class="btn-cancel">Cancelar</button>
+                    <button type="submit" class="btn-save">💾 Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para crear dependencia -->
+    <div id="dependency-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔗 Nueva Dependencia</h2>
+                <button id="close-dep-modal-btn" class="modal-close">&times;</button>
+            </div>
+
+            <form id="dependency-form">
+                <div class="form-group">
+                    <label for="dep-previous-task">Tarea Previa (Predecesora) *</label>
+                    <select id="dep-previous-task" required>
+                        <option value="">-- Seleccionar Tarea --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dep-next-task">Tarea Siguiente (Sucesora) *</label>
+                    <select id="dep-next-task" required>
+                        <option value="">-- Seleccionar Tarea --</option>
+                    </select>
+                </div>
+
+                <small style="color: #999; display: block; margin-bottom: 20px;">
+                    ℹ️ La tarea previa debe completarse antes de que comience la tarea siguiente.
+                </small>
+
+                <div class="modal-footer">
+                    <button type="button" id="cancel-dep-btn" class="btn-cancel">Cancelar</button>
+                    <button type="submit" class="btn-save">💾 Crear Dependencia</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { getTasks, createTask, updateTask, deleteTask } from './task.js';
+
+        let currentProjectId = null;
+        let editingTaskId = null;
+
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+
+        // Obtener projectId de la URL y validarlo
+        const urlParams = new URLSearchParams(window.location.search);
+        const projectParam = urlParams.get('projectId');
+
+        // Tratar cadenas 'undefined' o 'null' como valores ausentes
+        const isInvalidProjectParam = !projectParam || projectParam === 'undefined' || projectParam === 'null';
+
+        // Si la URL contiene "projectId=undefined" o "projectId=null", limpiamos la URL
+        if (projectParam === 'undefined' || projectParam === 'null') {
+            try {
+                const cleanUrl = window.location.pathname; // quitar query
+                history.replaceState(null, '', cleanUrl);
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        // Intentamos convertir si viene un valor
+        currentProjectId = isInvalidProjectParam ? null : parseInt(projectParam, 10);
+
+        // Si no hay projectId válido, mostramos un selector de proyectos al usuario
+        if (!currentProjectId || isNaN(currentProjectId)) {
+            showProjectChooser();
+        }
+
+        // Muestra un selector modal para que el usuario elija un proyecto
+        async function showProjectChooser() {
+            try {
+                const token = localStorage.getItem('jwtToken');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const res = await fetch('http://localhost:3000/api/projects', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!res.ok) {
+                    alert('❌ No se pudo cargar la lista de proyectos. Volviendo al dashboard.');
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+
+                const projects = await res.json();
+                if (!projects || projects.length === 0) {
+                    alert('❌ No tienes proyectos asignados. Volviendo al dashboard.');
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+
+                // Crear y mostrar modal simple para seleccionar proyecto
+                const chooser = document.createElement('div');
+                chooser.id = 'project-chooser';
+                chooser.style.position = 'fixed';
+                chooser.style.top = '0';
+                chooser.style.left = '0';
+                chooser.style.width = '100%';
+                chooser.style.height = '100%';
+                chooser.style.background = 'rgba(0,0,0,0.5)';
+                chooser.style.display = 'flex';
+                chooser.style.alignItems = 'center';
+                chooser.style.justifyContent = 'center';
+                chooser.style.zIndex = '2000';
+
+                const box = document.createElement('div');
+                box.style.background = 'white';
+                box.style.padding = '20px';
+                box.style.borderRadius = '6px';
+                box.style.width = '400px';
+                box.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+
+                box.innerHTML = `
+                    <h3 style="margin-top:0;">Selecciona un proyecto</h3>
+                    <select id="project-select" style="width:100%; padding:10px; margin:10px 0;"></select>
+                    <div style="display:flex; gap:10px; justify-content:flex-end;">
+                        <button id="project-chooser-cancel" style="background:#ccc; border:none; padding:8px 12px; border-radius:4px;">Cancelar</button>
+                        <button id="project-chooser-ok" style="background:#007bff; color:white; border:none; padding:8px 12px; border-radius:4px;">Abrir</button>
+                    </div>
+                `;
+
+                chooser.appendChild(box);
+                document.body.appendChild(chooser);
+
+                const select = document.getElementById('project-select');
+                projects.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.nombre;
+                    select.appendChild(opt);
+                });
+
+                document.getElementById('project-chooser-cancel').addEventListener('click', () => {
+                    document.body.removeChild(chooser);
+                    window.location.href = 'dashboard.html';
+                });
+
+                document.getElementById('project-chooser-ok').addEventListener('click', () => {
+                    const val = select.value;
+                    if (!val) return;
+                    currentProjectId = parseInt(val, 10);
+                    document.body.removeChild(chooser);
+                    // Cargar tareas para el proyecto elegido
+                    document.getElementById('add-task-btn').style.display = 'block';
+                    loadTasks();
+                    loadDependencies();
+                });
+
+            } catch (error) {
+                console.error('Error al cargar proyectos:', error);
+                alert('❌ Error al cargar proyectos.');
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        // Mostrar botón de crear tarea y cargar tareas (solo si ya tenemos projectId)
+        if (currentProjectId) {
+            document.getElementById('add-task-btn').style.display = 'block';
+            loadTasks();
+            loadDependencies();
+        }
+
+        // Abrir modal para crear tarea
+        document.getElementById('add-task-btn').addEventListener('click', () => {
+            editingTaskId = null;
+            document.getElementById('modal-title').textContent = 'Nueva Tarea';
+            document.getElementById('task-form').reset();
+            document.getElementById('task-modal').classList.add('active');
+        });
+
+        // Cerrar modal
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            document.getElementById('task-modal').classList.remove('active');
+        });
+
+        // Cerrar al hacer click en cancelar
+        document.getElementById('cancel-btn').addEventListener('click', () => {
+            document.getElementById('task-modal').classList.remove('active');
+        });
+
+        // Enviar formulario
+        document.getElementById('task-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const taskData = {
+                nombre: document.getElementById('task-name').value,
+                descripcion: document.getElementById('task-description').value,
+                id_proyecto: currentProjectId,
+                fecha_inicio: document.getElementById('task-start-date').value,
+                fecha_fin_estimada: document.getElementById('task-end-date').value,
+                estado: document.getElementById('task-status').value,
+                avance: parseInt(document.getElementById('task-progress').value),
+                costo_estimado: parseFloat(document.getElementById('task-cost').value) || 0
+            };
+
+            let result;
+            if (editingTaskId) {
+                result = await updateTask(editingTaskId, taskData);
+            } else {
+                result = await createTask(taskData);
+            }
+
+            if (result) {
+                document.getElementById('task-modal').classList.remove('active');
+                await loadTasks();
+            }
+        });
+
+        // Cargar tareas del proyecto
+        async function loadTasks() {
+            const tasks = await getTasks(currentProjectId);
+            const tasksList = document.getElementById('tasks-list');
+            const taskCount = document.getElementById('task-count');
+            
+            taskCount.textContent = `${tasks.length} ${tasks.length === 1 ? 'tarea' : 'tareas'}`;
+            tasksList.innerHTML = '';
+
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<div class="empty-state"><p>📭 No hay tareas. ¡Crea una nueva!</p></div>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const taskDiv = document.createElement('div');
+                taskDiv.className = 'task-item';
+                const costo = parseFloat(task.costo_estimado || 0).toFixed(2);
+                taskDiv.innerHTML = `
+                    <div class="task-info">
+                        <h3>${task.nombre}</h3>
+                        <p>${task.descripcion || ''}</p>
+                        <small>
+                            📅 Inicio: ${task.fecha_inicio || 'N/A'}<br>
+                            ⏰ Fin: ${task.fecha_fin_estimada || 'N/A'}<br>
+                            📊 Estado: <strong>${task.estado}</strong> | Avance: <strong>${task.avance}%</strong> | 💰 Costo: <strong>$${costo}</strong>
+                        </small>
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn-edit" onclick="editTask(${task.id_tarea})">✏️ Editar</button>
+                        <button class="btn-delete" onclick="deleteTaskHandler(${task.id_tarea})">🗑️ Eliminar</button>
+                    </div>
+                `;
+                tasksList.appendChild(taskDiv);
+            });
+        }
+
+        // Editar tarea
+        window.editTask = async (taskId) => {
+            const tasks = await getTasks(currentProjectId);
+            const task = tasks.find(t => t.id_tarea === taskId);
+
+            if (task) {
+                editingTaskId = taskId;
+                document.getElementById('modal-title').textContent = 'Editar Tarea';
+                document.getElementById('task-name').value = task.nombre;
+                document.getElementById('task-description').value = task.descripcion || '';
+                document.getElementById('task-start-date').value = task.fecha_inicio || '';
+                document.getElementById('task-end-date').value = task.fecha_fin_estimada || '';
+                document.getElementById('task-status').value = task.estado;
+                document.getElementById('task-progress').value = task.avance;
+                document.getElementById('task-cost').value = task.costo_estimado || 0;
+                document.getElementById('task-modal').classList.add('active');
+            }
+        };
+
+        // Eliminar tarea
+        window.deleteTaskHandler = async (taskId) => {
+            if (confirm('⚠️ ¿Estás seguro de que deseas eliminar esta tarea?')) {
+                const result = await deleteTask(taskId);
+                if (result) {
+                    await loadTasks();
+                }
+            }
+        };
+
+        // ===== DEPENDENCIAS =====
+
+        // Obtener dependencias de todas las tareas
+        async function loadDependencies() {
+            const depSection = document.getElementById('dependencies-section');
+            const depList = document.getElementById('dependencies-list');
+            depList.innerHTML = '';
+
+            try {
+                const token = localStorage.getItem('jwtToken');
+                const response = await fetch(`http://localhost:3000/api/dependencies/proyecto/${currentProjectId}`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    depSection.style.display = 'none';
+                    return;
+                }
+
+                const dependencies = await response.json();
+                
+                if (!dependencies || dependencies.length === 0) {
+                    depSection.style.display = 'none';
+                    return;
+                }
+
+                depSection.style.display = 'block';
+                const tasks = await getTasks(currentProjectId);
+
+                dependencies.forEach(dep => {
+                    const prevTask = tasks.find(t => t.id_tarea === dep.id_tarea_previa);
+                    const nextTask = tasks.find(t => t.id_tarea === dep.id_tarea_siguiente);
+
+                    if (prevTask && nextTask) {
+                        const depDiv = document.createElement('div');
+                        depDiv.className = 'dependency-item';
+                        depDiv.innerHTML = `
+                            <div class="dependency-info">
+                                <strong>${prevTask.nombre}</strong> ➜ <strong>${nextTask.nombre}</strong>
+                                <small>ID Dependencia: ${dep.id_dependencia || dep.id_tarea_previa}</small>
+                            </div>
+                            <button class="btn-remove-dep" onclick="removeDependency(${dep.id_dependencia || dep.id_tarea_previa})">✕ Eliminar</button>
+                        `;
+                        depList.appendChild(depDiv);
+                    }
+                });
+            } catch (error) {
+                console.error('Error cargando dependencias:', error);
+                depSection.style.display = 'none';
+            }
+        }
+
+        // Abrir modal de dependencias
+        document.getElementById('add-dep-btn')?.addEventListener('click', async () => {
+            const tasks = await getTasks(currentProjectId);
+            
+            // Poblar selectores con tareas
+            const prevSelect = document.getElementById('dep-previous-task');
+            const nextSelect = document.getElementById('dep-next-task');
+            
+            prevSelect.innerHTML = '<option value="">-- Seleccionar Tarea --</option>';
+            nextSelect.innerHTML = '<option value="">-- Seleccionar Tarea --</option>';
+            
+            tasks.forEach(task => {
+                const opt1 = document.createElement('option');
+                opt1.value = task.id_tarea;
+                opt1.textContent = task.nombre;
+                prevSelect.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = task.id_tarea;
+                opt2.textContent = task.nombre;
+                nextSelect.appendChild(opt2);
+            });
+
+            document.getElementById('dependency-modal').classList.add('active');
+        });
+
+        // Cerrar modal de dependencias
+        document.getElementById('close-dep-modal-btn')?.addEventListener('click', () => {
+            document.getElementById('dependency-modal').classList.remove('active');
+        });
+
+        document.getElementById('cancel-dep-btn')?.addEventListener('click', () => {
+            document.getElementById('dependency-modal').classList.remove('active');
+        });
+
+        // Crear dependencia
+        document.getElementById('dependency-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const prevTaskId = document.getElementById('dep-previous-task').value;
+            const nextTaskId = document.getElementById('dep-next-task').value;
+
+            if (prevTaskId === nextTaskId) {
+                alert('❌ La tarea previa y siguiente no pueden ser la misma');
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('jwtToken');
+                const response = await fetch('http://localhost:3000/api/dependencies', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        id_tarea_previa: parseInt(prevTaskId),
+                        id_tarea_siguiente: parseInt(nextTaskId)
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('✅ Dependencia creada exitosamente');
+                    document.getElementById('dependency-modal').classList.remove('active');
+                    await loadDependencies();
+                } else {
+                    alert('❌ ' + (data.message || 'Error al crear la dependencia'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al crear la dependencia');
+            }
+        });
+
+        // Eliminar dependencia
+        window.removeDependency = async (depId) => {
+            if (confirm('⚠️ ¿Eliminar esta dependencia?')) {
+                try {
+                    const token = localStorage.getItem('jwtToken');
+                    const response = await fetch(`http://localhost:3000/api/dependencies/${depId}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    if (response.ok) {
+                        alert('✅ Dependencia eliminada');
+                        await loadDependencies();
+                    } else {
+                        alert('❌ Error al eliminar la dependencia');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('❌ Error al eliminar');
+                }
+            }
+        };
+
+        // Cargar dependencias al iniciar
+        loadDependencies();
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+</html>
